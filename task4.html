@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Management System</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#f0f2f5;padding:20px}
+h1{text-align:center;color:#1a73e8;margin-bottom:20px}
+.box{max-width:900px;margin:auto;background:#fff;padding:20px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,0.1)}
+input,select{width:100%;padding:10px;margin:8px 0;border:1px solid #ddd;border-radius:8px}
+button{padding:10px 18px;border:none;border-radius:8px;cursor:pointer;font-weight:bold}
+.add{background:#1a73e8;color:#fff;width:100%;margin-top:5px}
+.search{background:#f1f3f4;width:100%}
+table{width:100%;margin-top:15px;border-collapse:collapse}
+th,td{padding:10px;border-bottom:1px solid #eee;text-align:left;font-size:14px}
+th{background:#1a73e8;color:#fff}
+.edit{background:#ff9800;color:#fff;padding:6px 10px}
+.del{background:#e53935;color:#fff;padding:6px 10px}
+#count{text-align:center;margin:10px;color:#555}
+</style>
+</head>
+<body>
+<h1>🎓 Student Management System</h1>
+<div class="box">
+<input id="name" placeholder="Student Name">
+<input id="roll" placeholder="Roll No">
+<input id="class" placeholder="Class ex: B.Tech CSE">
+<input id="phone" placeholder="Phone Number">
+<button class="add" onclick="addStudent()">+ Add Student</button>
+<p id="count"></p>
+<input id="search" class="search" placeholder="🔍 Search by Name..." onkeyup="render()">
+<table>
+<thead><tr><th>Name</th><th>Roll No</th><th>Class</th><th>Phone</th><th>Action</th></tr></thead>
+<tbody id="list"></tbody>
+</table>
+</div>
+<script>
+let students = JSON.parse(localStorage.getItem("students")||"[]");
+let editIndex = -1;
+function addStudent(){
+  let n=document.getElementById("name").value;
+  let r=document.getElementById("roll").value;
+  let c=document.getElementById("class").value;
+  let p=document.getElementById("phone").value;
+  if(!n||!r){alert("Name & Roll No kavali Mani!");return;}
+  if(editIndex==-1){students.push({n,r,c,p});}
+  else{students[editIndex]={n,r,c,p};editIndex=-1;}
+  localStorage.setItem("students",JSON.stringify(students));
+  document.getElementById("name").value="";document.getElementById("roll").value="";document.getElementById("class").value="";document.getElementById("phone").value="";
+  render();
+}
+function render(){
+  let q=document.getElementById("search").value.toLowerCase();
+  let html="";
+  students.forEach((s,i)=>{
+    if(s.n.toLowerCase().includes(q)){
+      html+=`<tr><td>${s.n}</td><td>${s.r}</td><td>${s.c}</td><td>${s.p}</td><td><button class="edit" onclick="editStd(${i})">Edit</button> <button class="del" onclick="delStd(${i})">Delete</button></td></tr>`;
+    }
+  });
+  document.getElementById("list").innerHTML=html;
+  document.getElementById("count").innerText="Total Students: "+students.length;
+}
+function delStd(i){students.splice(i,1);localStorage.setItem("students",JSON.stringify(students));render();}
+function editStd(i){
+  document.getElementById("name").value=students[i].n;
+  document.getElementById("roll").value=students[i].r;
+  document.getElementById("class").value=students[i].c;
+  document.getElementById("phone").value=students[i].p;
+  editIndex=i;
+}
+render();
+</script>
+</body>
+</html>
